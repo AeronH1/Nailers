@@ -17,11 +17,9 @@ public abstract class NailBase : MonoBehaviour, NailInterface
 
     protected float Damage { get; private set; }
 
-    private bool hasBeenThrown = false;
+    private bool isActive = false;
     private bool hasImpacted = false;
 
-    // Prevents a nail from damaging the same enemy
-    // multiple times if it has multiple colliders.
     private readonly HashSet<Damageable> damagedEnemies =
         new HashSet<Damageable>();
 
@@ -30,6 +28,7 @@ public abstract class NailBase : MonoBehaviour, NailInterface
         rb = GetComponent<Rigidbody>();
     }
 
+    // Called by the player before launching the nail.
     public virtual void Initialize(
         GameObject nailOwner,
         float damageMultiplier)
@@ -37,40 +36,23 @@ public abstract class NailBase : MonoBehaviour, NailInterface
         owner = nailOwner;
 
         Damage = baseDamage * Mathf.Max(0f, damageMultiplier);
-    }
 
-    public virtual void Throw(Vector3 direction, float speed)
-    {
-        if (hasBeenThrown || direction.sqrMagnitude < 0.0001f)
-            return;
-
-        hasBeenThrown = true;
-
-        direction.Normalize();
-
-        transform.rotation = Quaternion.LookRotation(direction);
-
-        rb.AddForce(
-            direction * speed,
-            ForceMode.VelocityChange
-        );
-
-        // The nail's lifetime no longer starts here.
-        // It starts only after hitting a surface.
+        isActive = true;
     }
 
     protected virtual void OnTriggerEnter(Collider other)
     {
-        if (!hasBeenThrown || hasImpacted)
+        if (!isActive || hasImpacted)
             return;
 
         if (other.isTrigger)
             return;
 
-        // Prevent hitting the player who threw the nail.
+        // Ignore the player who threw the nail.
         if (IsOwnerCollider(other))
             return;
 
+        // Check whether we hit an enemy.
         Damageable enemy =
             other.GetComponentInParent<Damageable>();
 
@@ -80,48 +62,46 @@ public abstract class NailBase : MonoBehaviour, NailInterface
             if (!damagedEnemies.Add(enemy))
                 return;
 
+            // Apply this nail's damage.
             enemy.TakeDamage(Damage);
         }
 
         OnImpact(other, enemy);
     }
 
-    // Determines what happens when the nail hits something.
+    // Handles what happens after a collision.
     protected virtual void OnImpact(
         Collider other,
         Damageable enemy)
     {
         if (enemy != null)
         {
-            // Nail hit an enemy.
-            // Destroy it immediately.
+            // Enemy hit: destroy nail immediately.
             hasImpacted = true;
             Destroy(gameObject);
         }
         else
         {
-            // Nail hit a wall or another solid object.
+            // Wall hit: stop the nail and start timer.
             StickToSurface();
         }
     }
 
-    // Stops the nail and starts its lifetime countdown.
     protected virtual void StickToSurface()
     {
         hasImpacted = true;
 
-        // Stop all movement.
+        // Stop movement.
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
 
-        // Freeze the Rigidbody in place.
+        // Freeze nail in place.
         rb.isKinematic = true;
 
-        // Disable collision detection so it cannot
-        // hit anything else while stuck.
+        // Prevent additional collisions.
         GetComponent<Collider>().enabled = false;
 
-        // Start countdown only after hitting a surface.
+        // Start the lifetime countdown.
         Destroy(gameObject, lifetime);
     }
 
