@@ -6236,11 +6236,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8395298103674841025, guid: 9769f067070265641a6c42d12e8ecdb4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.037
+      value: 0.131
       objectReference: {fileID: 0}
     - target: {fileID: 8395298103674841025, guid: 9769f067070265641a6c42d12e8ecdb4, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -20.019604
+      value: -18.504
       objectReference: {fileID: 0}
     - target: {fileID: 8395298103674841025, guid: 9769f067070265641a6c42d12e8ecdb4, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8118,7 +8118,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8409887021840125837, guid: 18fd2e575e19a9f4ab54786ef2732a6e, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -19.659603
+      value: -18.808
       objectReference: {fileID: 0}
     - target: {fileID: 8409887021840125837, guid: 18fd2e575e19a9f4ab54786ef2732a6e, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8155,8 +8155,36 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9222874081622398263, guid: 18fd2e575e19a9f4ab54786ef2732a6e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1893531970}
   m_SourcePrefab: {fileID: 100100000, guid: 18fd2e575e19a9f4ab54786ef2732a6e, type: 3}
+--- !u!1 &1893531969 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9222874081622398263, guid: 18fd2e575e19a9f4ab54786ef2732a6e, type: 3}
+  m_PrefabInstance: {fileID: 1893531968}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1893531970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1893531969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8b7920e3a7279e4a97cb275e78095a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Shop
+  playerStats: {fileID: 908999248}
+  nailThrower: {fileID: 842149594}
+  buyButton: {fileID: 0}
+  moneyText: {fileID: 0}
+  selectedNameText: {fileID: 0}
+  selectedDescriptionText: {fileID: 0}
+  selectedCostText: {fileID: 0}
+  statusText: {fileID: 0}
 --- !u!1 &1936792098 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a7ea2ba203a6f854594ce5ed64e800a8, type: 3}
