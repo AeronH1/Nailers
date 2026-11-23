@@ -1,4 +1,5 @@
 
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,8 +10,9 @@ public abstract class NailBase : MonoBehaviour, NailInterface
     [Header("Nail Stats")]
     [SerializeField] protected float baseDamage = 10f;
 
-    [Header("Impact Settings")]
+    [Header("Lifetime Settings")]
     [SerializeField] protected float lifetime = 5f;
+    [SerializeField] protected float maxFlightTime = 10f;
 
     protected Rigidbody rb;
     protected GameObject owner;
@@ -20,6 +22,8 @@ public abstract class NailBase : MonoBehaviour, NailInterface
     private bool isActive = false;
     private bool hasImpacted = false;
 
+    private Coroutine flightCleanup;
+
     private readonly HashSet<Damageable> damagedEnemies =
         new HashSet<Damageable>();
 
@@ -28,21 +32,29 @@ public abstract class NailBase : MonoBehaviour, NailInterface
         rb = GetComponent<Rigidbody>();
     }
 
+    // Called by the nail gun when a nail is created.
     public virtual void Initialize(
         GameObject nailOwner,
         float bonusDamage)
     {
         owner = nailOwner;
 
-        // Basic damage plus additive upgrades.
         Damage = Mathf.Max(
-            0f, baseDamage + bonusDamage);
+            0f,
+            baseDamage + bonusDamage);
 
         isActive = true;
+
+        // Safety cleanup for nails that miss everything.
+        if (maxFlightTime > 0f)
+        {
+            flightCleanup =
+                StartCoroutine(FlightCleanup());
+        }
     }
 
-    // Called by the player to apply damage multipliers.
-    public virtual void ApplyDamageMultiplier(float multiplier)
+    public virtual void ApplyDamageMultiplier(
+        float multiplier)
     {
         Damage *= Mathf.Max(0f, multiplier);
     }
@@ -69,6 +81,7 @@ public abstract class NailBase : MonoBehaviour, NailInterface
         OnImpact(other, enemy);
     }
 
+    // Default behavior for basic nails.
     protected virtual void OnImpact(
         Collider other,
         Damageable enemy)
@@ -76,10 +89,13 @@ public abstract class NailBase : MonoBehaviour, NailInterface
         if (enemy != null)
         {
             hasImpacted = true;
+
+            // Nail hits an enemy and disappears.
             Destroy(gameObject);
         }
         else
         {
+            // Nail hits an environment object.
             StickToSurface();
         }
     }
@@ -88,14 +104,34 @@ public abstract class NailBase : MonoBehaviour, NailInterface
     {
         hasImpacted = true;
 
+        // Cancel the flight cleanup timer.
+        if (flightCleanup != null)
+        {
+            StopCoroutine(flightCleanup);
+            flightCleanup = null;
+        }
+
+        // Stop the nail's physics movement.
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
         rb.isKinematic = true;
 
+        // Prevent more collisions after sticking.
         GetComponent<Collider>().enabled = false;
 
-        // Countdown starts after hitting the wall.
-        Destroy(gameObject, lifetime);
+        // Start the wall lifetime countdown.
+        Destroy(gameObject, Mathf.Max(0f, lifetime));
+    }
+
+    // Remove missed nails after a safety timeout.
+    private IEnumerator FlightCleanup()
+    {
+        yield return new WaitForSeconds(maxFlightTime);
+
+        if (!hasImpacted)
+        {
+            Destroy(gameObject);
+        }
     }
 
     protected bool IsOwnerCollider(Collider other)
