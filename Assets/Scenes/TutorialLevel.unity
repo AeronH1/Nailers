@@ -3542,6 +3542,7 @@ Transform:
   m_PrefabInstance: {fileID: 948446118}
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &908999248
+--- !u!114 &908999247
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3559,6 +3560,12 @@ MonoBehaviour:
   startingAttackSpeed: 3
   startingNailSize: 1
   startingMoney: 0
+  m_Script: {fileID: 11500000, guid: bccfdc9a8d25a6943ae03deec8fdde22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+  inputActions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  speed: 5
+  gravity: -9.81
 --- !u!1001 &910474329
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3817,15 +3824,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5226609661409726154, guid: 4ed8a5f7db446a247844ddefdc0840f5, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 10.35
+      value: -1.56
       objectReference: {fileID: 0}
     - target: {fileID: 5226609661409726154, guid: 4ed8a5f7db446a247844ddefdc0840f5, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.100000024
+      value: 2.55
       objectReference: {fileID: 0}
     - target: {fileID: 5226609661409726154, guid: 4ed8a5f7db446a247844ddefdc0840f5, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -24.17
+      value: -24.84
       objectReference: {fileID: 0}
     - target: {fileID: 5226609661409726154, guid: 4ed8a5f7db446a247844ddefdc0840f5, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3874,6 +3881,7 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1395680304614049521, guid: 4ed8a5f7db446a247844ddefdc0840f5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 908999248}
+      addedObject: {fileID: 908999247}
   m_SourcePrefab: {fileID: 100100000, guid: 4ed8a5f7db446a247844ddefdc0840f5, type: 3}
 --- !u!1 &954750964 stripped
 GameObject:
