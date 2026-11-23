@@ -69,3 +69,8 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 473d31a755a357c4b901d08bd874885a, type: 3}
+--- !u!4 &800101438380785014 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 473d31a755a357c4b901d08bd874885a, type: 3}
+  m_PrefabInstance: {fileID: 1399271104959359433}
+  m_PrefabAsset: {fileID: 0}

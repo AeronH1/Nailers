@@ -86,3 +86,8 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.2, y: 2.5, z: 0.2}
   m_Center: {x: 0, y: 1.25, z: 0}
+--- !u!4 &800281301788663775 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 5774e3536b8ef574ca73d9460da42044, type: 3}
+  m_PrefabInstance: {fileID: 2492246235016603466}
+  m_PrefabAsset: {fileID: 0}

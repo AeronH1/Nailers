@@ -1,4 +1,5 @@
 
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,8 +10,9 @@ public abstract class NailBase : MonoBehaviour, NailInterface
     [Header("Nail Stats")]
     [SerializeField] protected float baseDamage = 10f;
 
-    [Header("Impact Settings")]
+    [Header("Lifetime Settings")]
     [SerializeField] protected float lifetime = 5f;
+    [SerializeField] protected float maxFlightTime = 10f;
 
     protected Rigidbody rb;
     protected GameObject owner;
@@ -20,6 +22,8 @@ public abstract class NailBase : MonoBehaviour, NailInterface
     private bool isActive = false;
     private bool hasImpacted = false;
 
+    private Coroutine flightCleanup;
+
     private readonly HashSet<Damageable> damagedEnemies =
         new HashSet<Damageable>();
 
@@ -28,61 +32,70 @@ public abstract class NailBase : MonoBehaviour, NailInterface
         rb = GetComponent<Rigidbody>();
     }
 
-    // Called by the player before launching the nail.
+    // Called by the nail gun when a nail is created.
     public virtual void Initialize(
         GameObject nailOwner,
-        float damageMultiplier)
+        float bonusDamage)
     {
         owner = nailOwner;
 
-        Damage = baseDamage * Mathf.Max(0f, damageMultiplier);
+        Damage = Mathf.Max(
+            0f,
+            baseDamage + bonusDamage);
 
         isActive = true;
+
+        // Safety cleanup for nails that miss everything.
+        if (maxFlightTime > 0f)
+        {
+            flightCleanup =
+                StartCoroutine(FlightCleanup());
+        }
+    }
+
+    public virtual void ApplyDamageMultiplier(
+        float multiplier)
+    {
+        Damage *= Mathf.Max(0f, multiplier);
     }
 
     protected virtual void OnTriggerEnter(Collider other)
     {
-        if (!isActive || hasImpacted)
+        if (!isActive || hasImpacted || other.isTrigger)
             return;
 
-        if (other.isTrigger)
-            return;
-
-        // Ignore the player who threw the nail.
         if (IsOwnerCollider(other))
             return;
 
-        // Check whether we hit an enemy.
         Damageable enemy =
             other.GetComponentInParent<Damageable>();
 
         if (enemy != null)
         {
-            // Prevent damaging the same enemy twice.
             if (!damagedEnemies.Add(enemy))
                 return;
 
-            // Apply this nail's damage.
             enemy.TakeDamage(Damage);
         }
 
         OnImpact(other, enemy);
     }
 
-    // Handles what happens after a collision.
+    // Default behavior for basic nails.
     protected virtual void OnImpact(
         Collider other,
         Damageable enemy)
     {
         if (enemy != null)
         {
-            // Enemy hit: destroy nail immediately.
             hasImpacted = true;
+
+            // Nail hits an enemy and disappears.
             Destroy(gameObject);
         }
         else
         {
-            // Wall hit: stop the nail and start timer.
+            // Nail hits an environment object.
             StickToSurface();
         }
     }
@@ -91,18 +104,34 @@ public abstract class NailBase : MonoBehaviour, NailInterface
     {
         hasImpacted = true;
 
-        // Stop movement.
+        // Cancel the flight cleanup timer.
+        if (flightCleanup != null)
+        {
+            StopCoroutine(flightCleanup);
+            flightCleanup = null;
+        }
+
+        // Stop the nail's physics movement.
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
-
-        // Freeze nail in place.
         rb.isKinematic = true;
 
-        // Prevent additional collisions.
+        // Prevent more collisions after sticking.
         GetComponent<Collider>().enabled = false;
 
-        // Start the lifetime countdown.
-        Destroy(gameObject, lifetime);
+        // Start the wall lifetime countdown.
+        Destroy(gameObject, Mathf.Max(0f, lifetime));
+    }
+
+    // Remove missed nails after a safety timeout.
+    private IEnumerator FlightCleanup()
+    {
+        yield return new WaitForSeconds(maxFlightTime);
+
+        if (!hasImpacted)
+        {
+            Destroy(gameObject);
+        }
     }
 
     protected bool IsOwnerCollider(Collider other)
