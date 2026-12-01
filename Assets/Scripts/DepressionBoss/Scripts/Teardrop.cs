@@ -10,16 +10,17 @@ namespace Nailers.Depression
         const float ContactRange = .75f;
         const float ArcHeight = 1.6f;
 
-        DepressionBossDirector director;
+        IDepressionHost director;
         Vector3 start, land, baseScale = Vector3.one;
         float speed, flightTime, lifetime, flight, age, wobbleSeed;
         bool landed, popped;
         Transform visual;
+        CapsuleCollider hitbox;
         Material placeholderMaterial;
 
         public bool Landed => landed;
 
-        public void Launch(DepressionBossDirector owner, Vector3 from, Vector3 to, float moveSpeed, float health,
+        public void Launch(IDepressionHost owner, Vector3 from, Vector3 to, float moveSpeed, float health,
             float flightSeconds, float lifeSeconds, GameObject visualPrefab, float visualScale = 1f, float visualHeight = 0f)
         {
             director = owner; start = from; land = to;
@@ -28,8 +29,12 @@ namespace Nailers.Depression
             DestroyOnDeath = false;
             Invulnerable = true; // can't be shot mid-air
 
-            var hitbox = gameObject.AddComponent<SphereCollider>();
-            hitbox.radius = .35f;
+            // Tall enough to catch nails fired at chest height (the tear itself floats low),
+            // and off while the tear is in the air so it doesn't soak up shots it can't take.
+            hitbox = gameObject.AddComponent<CapsuleCollider>();
+            hitbox.radius = .4f; hitbox.height = 1.7f;
+            hitbox.center = new Vector3(0, .45f, 0);
+            hitbox.enabled = false;
 
             if (visualPrefab != null)
             {
@@ -63,7 +68,7 @@ namespace Nailers.Depression
             {
                 flight = Mathf.Min(1, flight + Time.deltaTime / flightTime);
                 transform.position = Vector3.Lerp(start, land, flight) + Vector3.up * (Mathf.Sin(flight * Mathf.PI) * ArcHeight);
-                if (flight >= 1) { landed = true; Invulnerable = false; }
+                if (flight >= 1) { landed = true; Invulnerable = false; hitbox.enabled = true; }
                 return;
             }
 

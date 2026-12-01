@@ -12,7 +12,7 @@ namespace Nailers.Depression
     // Works like the Anger tutorial: put this on ONE empty GameObject, link the boss and camera,
     // and everything else (player, health, hitbox, teardrops, camera, UI) is built at Play time.
     // Quickest setup: Nailers > Set Up Depression Boss Test.
-    public sealed class DepressionBossDirector : MonoBehaviour
+    public sealed class DepressionBossDirector : MonoBehaviour, IDepressionHost
     {
         [Header("Scene links (Nailers > Set Up Depression Boss Test fills these)")]
         public GameObject bossActor;
@@ -90,7 +90,7 @@ namespace Nailers.Depression
         int volleyCount, retries;
         bool paused;
         Material lineMaterial;
-        GUIStyle small, heading, centered, title;
+        [System.NonSerialized] GUIStyle small, heading, centered, title;
 
         static readonly Color Red = new Color(.94f, .27f, .2f);
         static readonly Color TearBlue = new Color(.4f, .65f, 1f);
@@ -427,7 +427,7 @@ namespace Nailers.Depression
 
         void ClearNails()
         {
-            foreach (var nail in FindObjectsByType<PlayerNail>(FindObjectsSortMode.None)) Destroy(nail.gameObject);
+            foreach (var nail in FindObjectsByType<PlayerNail>()) Destroy(nail.gameObject);
         }
 
         void TogglePause() { paused = !paused; Time.timeScale = paused ? 0 : 1; }
@@ -512,7 +512,7 @@ namespace Nailers.Depression
         public static void ApplyAngerLighting(Light sun, Camera camera)
         {
             if (sun == null)
-                foreach (var light in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                foreach (var light in FindObjectsByType<Light>())
                     if (light.type == LightType.Directional) { sun = light; break; }
             if (sun != null)
             {
@@ -597,8 +597,12 @@ namespace Nailers.Depression
 
         void Styles()
         {
-            if (small != null) return;
-            small = new GUIStyle(GUI.skin.label) {fontSize = 16, wordWrap = false};
+            // Rebuilt every draw so a recompile while playing can't leave plain default text.
+            small = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 16, fontStyle = FontStyle.Normal, alignment = TextAnchor.UpperLeft,
+                wordWrap = false, clipping = TextClipping.Overflow
+            };
             small.normal.textColor = new Color(1, 1, 1, .9f);
             heading = new GUIStyle(small) {fontSize = 23, fontStyle = FontStyle.Bold};
             centered = new GUIStyle(heading) {alignment = TextAnchor.MiddleCenter};

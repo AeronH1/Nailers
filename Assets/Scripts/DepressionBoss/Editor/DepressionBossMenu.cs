@@ -10,7 +10,7 @@ namespace Nailers.Depression.EditorTools
         [MenuItem("Nailers/Set Up Depression Boss Test")]
         public static void SetUp()
         {
-            var director = Object.FindFirstObjectByType<DepressionBossDirector>();
+            var director = Object.FindAnyObjectByType<DepressionBossDirector>();
             if (director == null)
             {
                 var go = new GameObject("Game director");

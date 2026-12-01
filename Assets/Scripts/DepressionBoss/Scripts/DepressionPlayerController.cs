@@ -4,11 +4,11 @@ using Nailers.Anger;
 namespace Nailers.Depression
 {
     // Same movement, aiming, dash and firing as the Anger tutorial's AngerPlayerController,
-    // but reporting to the DepressionBossDirector.
+    // but reporting to whichever Depression director runs the scene (boss test or full level).
     [RequireComponent(typeof(CharacterController))]
     public sealed class DepressionPlayerController : MonoBehaviour
     {
-        public DepressionBossDirector Director { get; set; }
+        public IDepressionHost Director { get; set; }
         public Camera View { get; set; }
         public Damageable Health { get; set; }
         public PlayerStats Stats { get; set; }

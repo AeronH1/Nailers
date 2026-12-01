@@ -6,7 +6,7 @@ namespace Nailers.Depression
     // The player's fired nail (same behaviour as the Anger tutorial's TutorialProjectile).
     public sealed class PlayerNail : MonoBehaviour
     {
-        public DepressionBossDirector Director { get; set; }
+        public IDepressionHost Director { get; set; }
         public Transform Owner { get; set; }
         public Vector3 Direction { get; set; }
         public float Damage { get; set; } = 1;

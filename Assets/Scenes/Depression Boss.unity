@@ -927,6 +927,8 @@ MonoBehaviour:
   playerActor: {fileID: 0}
   playerPrefab: {fileID: 1395680304614049521, guid: 4ed8a5f7db446a247844ddefdc0840f5, type: 3}
   playerSpawn: {fileID: 0}
+  cameraZoom: 4.5
+  cameraLeanTowardBoss: 0.3
   matchAngerLighting: 1
   sunlight: {fileID: 0}
   gunVisualPrefab: {fileID: 919132149155446097, guid: fa4729f49acf9444187ed0898869207a, type: 3}
