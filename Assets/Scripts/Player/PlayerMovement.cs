@@ -4,9 +4,9 @@
 *class: CS 4700 - Game Development
 
 *assignmnet: program 4
-*date last modified: 11/15/2026
+*date last modified: 11/22/2026
 
-*purpose: lets our character move with awsd
+*purpose: lets our character move with WASD
 ******************************************************/
 
 using UnityEngine;
@@ -29,6 +29,14 @@ public class PlayerMovement : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+
+        if (inputActions == null)
+        {
+            Debug.LogError("Input Actions asset has not been assigned");
+            enabled = false;
+            return;
+        }
+
         moveAction = inputActions.FindAction("Player/Move", true);
     }
 
@@ -36,14 +44,20 @@ public class PlayerMovement : MonoBehaviour
     //purpose: enables input actions when this component becomes active
     private void OnEnable()
     {
-        inputActions.Enable();
+        if (inputActions != null)
+        {
+            inputActions.Enable();
+        }
     }
 
     //function: OnDisable
     //purpose: disables input actions when this component becomes inactive
     private void OnDisable()
     {
-        inputActions.Disable();
+        if (inputActions != null)
+        {
+            inputActions.Disable();
+        }
     }
 
     //function: Update
