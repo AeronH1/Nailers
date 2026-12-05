@@ -16,10 +16,7 @@ namespace Nailers.Anger
         {
             amberMaterial = Colored(Amber); tealMaterial = Colored(Teal);
             redMaterial = Colored(Red); whiteMaterial = Colored(Color.white);
-            sunlight.rotation = Quaternion.Euler(52, -32, 0);
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(.49f, .54f, .6f);
-            RenderSettings.fog = false;
+            LevelLighting.Apply(sunlight, playerCamera, lightingTint); // the shared lighting, tinted red
             musicSource = gameObject.AddComponent<AudioSource>();
             musicSource.clip = backgroundMusic; musicSource.loop = true;
             musicSource.spatialBlend = 0; musicSource.volume = musicVolume;

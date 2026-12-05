@@ -1,21 +1,21 @@
 using UnityEngine;
 
-namespace Nailers.Depression
+namespace Nailers.Levels
 {
-    // A room enemy in the Depression level. Same behaviour as the Anger tutorial's TutorialEnemy:
+    // A room enemy in the room levels (Level 1, Depression). Same behaviour as the Anger tutorial's TutorialEnemy:
     // melee enemies chase and strike after a red warning circle, drones keep their distance and fire
     // a telegraphed bolt. Teardrops placed in rooms fight like small, quick melee enemies.
     public sealed class LevelEnemy : Damageable
     {
         public enum Kind { Melee, Drone, Tear, SadShooter }
 
-        public DepressionLevelDirector Director { get; private set; }
+        public RoomLevelDirector Director { get; private set; }
         public Kind Type { get; private set; }
         public bool IsDrone => Type == Kind.Drone;
         // Drones and Sad workers both fight from range (Sad workers fire blue shots).
         public bool IsRanged => Type == Kind.Drone || Type == Kind.SadShooter;
         public bool Defeated { get; private set; }
-        public DepressionLevelDirector.Room Room { get; private set; }
+        public RoomLevelDirector.Room Room { get; private set; }
 
         CharacterController controller;
         Renderer[] visuals;
@@ -26,7 +26,7 @@ namespace Nailers.Depression
         Transform[] wobbleParts = new Transform[0];
         Vector3[] wobbleBase = new Vector3[0];
 
-        public void Configure(DepressionLevelDirector director, Kind kind, DepressionLevelDirector.Room room)
+        public void Configure(RoomLevelDirector director, Kind kind, RoomLevelDirector.Room room)
         {
             Director = director; Type = kind; Room = room;
             spawn = transform.position; spawnRotation = transform.rotation;

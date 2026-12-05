@@ -29,6 +29,14 @@ public class Damageable : MonoBehaviour
         HealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
+    // Sets both the maximum and the current health (e.g. health carried in from the previous level).
+    public void ConfigureHealth(float maximum, float current)
+    {
+        maxHealth = Mathf.Max(1f, maximum);
+        currentHealth = Mathf.Clamp(current, 1f, maxHealth);
+        HealthChanged?.Invoke(currentHealth, maxHealth);
+    }
+
     public void RestoreHealth()
     {
         currentHealth = maxHealth;

@@ -51,6 +51,30 @@ public class PlayerStats : MonoBehaviour
         StatsChanged?.Invoke();
     }
 
+    // Carried in from the previous level (RunProgress): coins, stat upgrades, max health and the
+    // health the player finished on (at least 1).
+    public void RestoreProgress(int money, float bonusDamage, float damageMultiplier,
+        float attackSpeed, float nailSize, float maxHealth, float currentHealth)
+    {
+        TotalMoney = Mathf.Max(0, money);
+        BonusDamage = Mathf.Max(0f, bonusDamage);
+        DamageMultiplier = Mathf.Max(0.01f, damageMultiplier);
+        AttackSpeed = Mathf.Max(0.1f, attackSpeed);
+        NailSizeMultiplier = Mathf.Max(0.1f, nailSize);
+        float health = Mathf.Max(1f, maxHealth);
+        float current = Mathf.Clamp(currentHealth, 1f, health);
+        if (boundHealth != null)
+        {
+            boundHealth.ConfigureHealth(health, current); // also syncs MaxHealth / CurrentHealth here
+        }
+        else
+        {
+            MaxHealth = health;
+            CurrentHealth = current;
+        }
+        StatsChanged?.Invoke();
+    }
+
     public void RestoreCheckpointMoney(int amount)
     {
         TotalMoney = Mathf.Max(0, amount);

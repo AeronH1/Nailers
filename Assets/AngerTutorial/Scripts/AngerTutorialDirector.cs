@@ -18,6 +18,13 @@ namespace Nailers.Anger
         public AudioClip backgroundMusic, droneShotClip;
         [Range(0, 1)] public float musicVolume = .25f;
         [Range(0, 1)] public float droneVolume = .45f;
+        [Tooltip("Multiplies the sun and ambient light: a slight red for the Anger level. White = no tint.")]
+        public Color lightingTint = new Color(1f, .86f, .84f);
+        [Header("After the Anger level")]
+        public string nextSceneName = "DepressionLevel";
+        [Tooltip("Used in the editor when the next scene isn't in the build list yet.")]
+        public string nextScenePath = "Assets/Scenes/DepressionLevel.unity";
+        public float nextSceneDelay = 3f;
         public int Stage { get; private set; }
         public Transform PlayerTransform => playerActor.transform;
         public Damageable PlayerHealth => playerHealth;
@@ -55,6 +62,11 @@ namespace Nailers.Anger
             for (int i = 0; i < gates.Length; i++) gates[i] = roomGates[i].gameObject.AddComponent<TutorialGate>();
             waves = new[] {CreateWave(firstRoomEnemies, 0), CreateWave(secondRoomEnemies, 1)};
             SetupShop();
+            // Coins and upgrades carried in from Level 1 (nothing when the game starts here).
+            previousHealth = 0; // starting on carried-over health isn't "getting hit"
+            RunProgress.Apply(stats, damageUpgrade, healthUpgrade);
+            checkpointMoney = stats.TotalMoney;
+            previousHealth = playerHealth.CurrentHealth;
             Stage = 3;
             gates[0].SetOpen(true);
             gates[2].SetOpen(true);
@@ -209,6 +221,9 @@ namespace Nailers.Anger
             {
                 Stage = 11; player.CanControl = false;
                 playerActor.GetComponent<PlayerHearts>().enabled = false;
+                // Carry coins, health and upgrades on to the Depression level, then load it.
+                RunProgress.Save(stats, new[] {damageUpgrade, healthUpgrade});
+                StartCoroutine(LevelLoader.LoadAfter(nextSceneDelay, nextSceneName, nextScenePath));
             }
         }
         public void EnemyDefeated(TutorialEnemy enemy)

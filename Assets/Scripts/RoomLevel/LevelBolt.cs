@@ -1,13 +1,13 @@
 using System;
 using UnityEngine;
 
-namespace Nailers.Depression
+namespace Nailers.Levels
 {
     // A drone's shot (same as the Anger tutorial's EnemyBolt).
     public sealed class LevelBolt : MonoBehaviour
     {
-        public DepressionLevelDirector Director;
-        [System.NonSerialized] public DepressionLevelDirector.Room Room;
+        public RoomLevelDirector Director;
+        [System.NonSerialized] public RoomLevelDirector.Room Room;
         public Transform Owner;
         public Vector3 Direction;
         float life;

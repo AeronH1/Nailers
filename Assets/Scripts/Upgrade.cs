@@ -35,6 +35,13 @@ public class Upgrade : MonoBehaviour
         effects = GetComponents<UpgradeEffect>();
     }
 
+    // The player already owns this one-time upgrade (bought in an earlier level).
+    public void MarkPurchased()
+    {
+        if (!repeatable)
+            hasBeenPurchased = true;
+    }
+
     private void Awake()
     {
         // Find all effects attached to this upgrade.

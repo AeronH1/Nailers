@@ -49,7 +49,6 @@ namespace Nailers.Depression
         public float bossMaxHealth = 40;
         [Tooltip("The player and teardrops are kept inside this radius around the boss.")]
         public float arenaRadius = 11f;
-        public float introDelay = 1.5f;
 
         [Header("Player")]
         public float playerMaxHealth = 4;
@@ -72,7 +71,7 @@ namespace Nailers.Depression
 
         public const float TearHover = .4f;
 
-        enum FightState { Intro, Fighting, Respawning, Won }
+        enum FightState { Fighting, Respawning, Won }
 
         public Transform PlayerTransform => playerActor.transform;
         public Damageable PlayerHealth => playerHealth;
@@ -86,7 +85,7 @@ namespace Nailers.Depression
         readonly List<Teardrop> tears = new List<Teardrop>();
         FightState state;
         Vector3 bossCenter, bossStartPosition, spawnPoint, cameraFocus;
-        float groundY, bossClearRadius, bossHeight, fightStartsAt, nextVolley, elapsed, hitMarkerUntil, previousHealth;
+        float groundY, bossClearRadius, bossHeight, nextVolley, elapsed, hitMarkerUntil, previousHealth;
         int volleyCount, retries;
         bool paused;
         Material lineMaterial;
@@ -118,7 +117,7 @@ namespace Nailers.Depression
                 music.clip = backgroundMusic; music.loop = true; music.spatialBlend = 0; music.volume = musicVolume;
                 music.Play();
             }
-            BeginIntro(introDelay);
+            StartFight(); // straight in, no "Get ready"
             MoveCamera(true);
         }
 
@@ -254,7 +253,6 @@ namespace Nailers.Depression
             if (TutorialInput.PausePressed && state != FightState.Won) TogglePause();
             if (paused || state == FightState.Won) return;
             if (state != FightState.Respawning) elapsed += Time.deltaTime;
-            if (state == FightState.Intro && Time.time >= fightStartsAt) StartFight();
             if (state != FightState.Fighting) return;
             if (debugKeys) DebugKeys();
             if (state != FightState.Fighting) return; // K may have just won the fight
@@ -269,13 +267,6 @@ namespace Nailers.Depression
         void LateUpdate()
         {
             if (playerActor != null && playerCamera != null) MoveCamera(false);
-        }
-
-        void BeginIntro(float delay)
-        {
-            state = FightState.Intro;
-            fightStartsAt = Time.time + delay;
-            bossHealth.Invulnerable = true;
         }
 
         void StartFight()
@@ -385,7 +376,7 @@ namespace Nailers.Depression
 
         public void PlayerFell()
         {
-            if (state == FightState.Fighting || state == FightState.Intro) StartCoroutine(Respawn());
+            if (state == FightState.Fighting) StartCoroutine(Respawn());
         }
 
         IEnumerator Respawn()
@@ -415,7 +406,7 @@ namespace Nailers.Depression
             previousHealth = playerHealth.CurrentHealth;
             player.CanControl = true;
             paused = false; Time.timeScale = 1;
-            BeginIntro(countRetry ? 1f : introDelay);
+            StartFight();
             MoveCamera(true);
         }
 
@@ -509,27 +500,8 @@ namespace Nailers.Depression
         // The Anger tutorial's look: part is set in its director's code, part is saved on its
         // Directional Light and camera. Also used by Nailers > Set Up Depression Boss Test so the
         // Scene view matches Play mode.
-        public static void ApplyAngerLighting(Light sun, Camera camera)
-        {
-            if (sun == null)
-                foreach (var light in FindObjectsByType<Light>())
-                    if (light.type == LightType.Directional) { sun = light; break; }
-            if (sun != null)
-            {
-                sun.transform.rotation = Quaternion.Euler(52, -32, 0);
-                sun.color = new Color(1f, .84f, .72f);
-                sun.intensity = 1f;
-                sun.shadows = LightShadows.None;
-            }
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(.49f, .54f, .6f);
-            RenderSettings.fog = false;
-            if (camera != null)
-            {
-                camera.clearFlags = CameraClearFlags.SolidColor;
-                camera.backgroundColor = new Color(.02f, .03f, .04f, 1f);
-            }
-        }
+        // Kept for anything that still calls it: the shared lighting every level uses.
+        public static void ApplyAngerLighting(Light sun, Camera camera) => LevelLighting.Apply(sun, camera);
 
         // ---------------------------------------------------------------- camera and helpers
 
@@ -647,9 +619,6 @@ namespace Nailers.Depression
             Fill(new Rect(580 + 880 / 3f, 66, 2, 15), new Color(1, 1, 1, .5f));
             var phaseStyle = new GUIStyle(small) {alignment = TextAnchor.MiddleCenter, fontSize = 14};
             Label(new Rect(580, 82, 440, 20), "Phase " + (Phase + 1) + "   ·   Tears " + tears.Count + " / " + maxTears, phaseStyle, new Color(1, 1, 1, .6f));
-
-            if (state == FightState.Intro)
-                Label(new Rect(500, 380, 600, 50), retries > 0 ? "Again..." : "Get ready", centered, new Color(1, 1, 1, .85f));
 
             // Controls.
             string[] rows = {"WASD / Arrows   Move", "Mouse   Aim", "LMB / F   Fire", "Space / RMB   Dash", "Esc   Pause   |   R   Reset fight"};

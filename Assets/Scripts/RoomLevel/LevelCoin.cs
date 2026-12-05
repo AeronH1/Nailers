@@ -1,13 +1,13 @@
 using UnityEngine;
 
-namespace Nailers.Depression
+namespace Nailers.Levels
 {
     // Coins dropped by defeated enemies (same as the Anger tutorial's CoinPickup).
     public sealed class LevelCoin : MonoBehaviour
     {
-        public DepressionLevelDirector Director;
+        public RoomLevelDirector Director;
         public int Value = 3;
-        [System.NonSerialized] public DepressionLevelDirector.Room Room;
+        [System.NonSerialized] public RoomLevelDirector.Room Room;
         float age;
         Vector3 initial;
 
