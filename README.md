@@ -1,12 +1,12 @@
 # Nailers
 CS 4700 Group Game Project
 
-A top-down action game about a kid working through the loss of his father, one stage of grief at a time. Fight room by room with a nail gun, collect coins, buy upgrades, and defeat the boss at the end of each stage.
+A top-down voxel style action game about a kid working through the loss of his father, one stage of grief at a time. Fight room by room with a nail gun, collect coins, buy upgrades, and defeat the boss at the end of each stage.
 
 ## Play the game
 
 1. Go to **[Releases](../../releases)** and download the latest `Nailers-Windows` zip.
-2. Unzip it (don't run it from inside the zip).
+2. Unzip it.
 3. Double-click **`Nailers.exe`**.
 
 Windows only. No Unity install needed.
@@ -41,3 +41,9 @@ Windows only. No Unity install needed.
 ## Opening the project
 
 Open the folder in **Unity 6000.6.0f1**. Press Play: the game always starts from the Title Screen.
+
+## Credits
+Design: Abraham Lopez and Ricky Paque
+Art: Aaron Hamm
+Sound: Lorenzo Lejarde
+Project Management: Noah Hoang
