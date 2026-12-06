@@ -1,12 +1,17 @@
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
-// The one lighting setup every level uses (the Anger tutorial's look), applied by each level's director
-// when the level starts, so all levels look the same in play whatever their scene holds:
-//   - one warm directional "sun" (no shadows) at the Anger angle; any other directional light is switched off
-//   - flat blue-grey ambient light, no fog
-//   - an optional per-level tint on the sun and ambient light (Anger: slightly red, Depression: slightly blue)
-//   - the camera clears to a near-black background with URP post-processing off
+/***************************************************************
+*file: LevelLighting.cs
+*author: Aaron Hamm
+*class: CS 4700 – Game Development
+*assignment: Semester Project
+*date last modified: 12/4/2026
+*
+*purpose: Controls the lighting setup for each level.
+*
+****************************************************************/
+
 public static class LevelLighting
 {
     public static readonly Color SunColor = new Color(1f, .84f, .72f);

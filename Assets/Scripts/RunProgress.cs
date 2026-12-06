@@ -1,13 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the player carries from one level to the next during a playthrough: coins, health (current and
+/***************************************************************
+*file: RunProgress.cs
+*author: Aaron Hamm
+*class: CS 4700 – Game Development
+*assignment: Semester Project
+*date last modified: 12/4/2026
+*
+*purpose: carries from one level to the next during a playthrough: coins, health (current and
 // max), stat upgrades (bonus damage, damage multiplier, attack speed, nail size) and which one-time upgrades
-// they've bought (so the next shop shows them as "Bought" instead of selling them again).
-//   - a level saves it when the player finishes (Level 1 -> the Anger level)
-//   - the next level applies it when it starts (and again if the player restarts that level with R)
-//   - the tutorial clears it, so a playthrough starts fresh after the tutorial
-// It lives only while the game runs (nothing is written to disk) and is emptied each time Play starts.
+*
+****************************************************************/
 public static class RunProgress
 {
     public static bool HasData { get; private set; }

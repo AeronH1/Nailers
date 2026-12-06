@@ -1,8 +1,16 @@
 using UnityEngine;
 
-// Player settings from the title screen's Settings panel, saved between sessions (PlayerPrefs).
-//   - Master volume: every sound in the game (AudioListener.volume), applied as soon as the game starts
-//   - Fullscreen: the game window (Unity remembers this one itself; has no effect in the editor)
+/***************************************************************
+*file: GameSettings.cs
+*author: Aaron Hamm
+*class: CS 4700 – Game Development
+*assignment: Semester Project
+*date last modified: 12/4/2026
+*
+*purpose: Player settings from the title screen's Settings panel. Master volume and fullscreen.
+*
+****************************************************************/
+
 public static class GameSettings
 {
     const string MasterVolumeKey = "Nailers.MasterVolume";

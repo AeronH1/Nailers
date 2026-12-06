@@ -1,15 +1,23 @@
 using UnityEngine;
 using Nailers.Levels;
 
+/***************************************************************
+*file: Level1Director.cs
+*author: Aaron Hamm
+*class: CS 4700 – Game Development
+*assignment: Semester Project
+*date last modified: 12/4/2026
+*
+*purpose: Controls the gameplay logic for Level 1. The script is attached 
+to the "Game director" object in the scene. It handles the boss fight with 
+the Big Drone, including its movement, shooting, and the conditions for 
+starting and ending the fight. It also manages the transition to the next 
+level and carries over player progress.
+*
+****************************************************************/
+
 namespace Nailers.Level1
 {
-    // Level 1: a room level (RoomLevelDirector does rooms, gates, shop, coins, respawns, camera, HUD)
-    // whose boss room holds the Big Drone: a large default drone that keeps its distance, strafes,
-    // and fires drone bolts after a red prediction line for each one - one bolt, then a 3-bolt spread,
-    // then a 5-bolt fan as its health drops. Once you're in the boss room the way back stays shut;
-    // the exit door opens when the drone is destroyed. Enemies are default melee workers and drones.
-    // Finishing the level carries the player's coins and upgrades on to the Anger level (RunProgress).
-    // Put this on the "Game director" object (Nailers > Set Up Level 1 does it for you).
     public sealed class Level1Director : RoomLevelDirector
     {
         [Header("After Level 1")]

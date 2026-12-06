@@ -3,6 +3,20 @@ using System.Text.RegularExpressions;
 using UnityEngine;
 using Nailers.Levels;
 
+/***************************************************************
+*file: DepressionLevelDirector.cs
+*author: Aaron Hamm
+*class: CS 4700 – Game Development
+*assignment: Semester Project
+*date last modified: 12/4/2026
+*
+*purpose: Controls the gameplay logic for the Depression level. 
+The script is attached to the "Game director" object in the scene. 
+It handles the Weeping Statue boss fight, including teardrop projectiles,
+phases, and enemy behavior.
+*
+****************************************************************/
+
 namespace Nailers.Depression
 {
     // The Depression level: a room level (RoomLevelDirector does rooms, gates, shop, coins, respawns, camera, HUD)
