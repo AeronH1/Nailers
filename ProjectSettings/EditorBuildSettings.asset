@@ -20,4 +20,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/DepressionLevel.unity
     guid: 972f1da50b1f0bc4fbbdc3bf747d20e1
+  - enabled: 1
+    path: Assets/Scenes/AcceptanceLevel.unity
+    guid: eb51291e3460eaa49beac170d6a794c7
   m_configObjects: {}
