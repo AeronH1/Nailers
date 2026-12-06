@@ -44,6 +44,10 @@ Open the folder in **Unity 6000.6.0f1**. Press Play: the game always starts from
 
 ## Credits
 Design: Abraham Lopez and Ricky Paque
+
 Art: Aaron Hamm
+
 Sound: Lorenzo Lejarde
+
 Project Management: Noah Hoang
+
