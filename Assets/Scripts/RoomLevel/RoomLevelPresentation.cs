@@ -30,7 +30,7 @@ namespace Nailers.Levels
             droneSource.spatialBlend = 0; droneSource.volume = droneVolume;
         }
 
-        void PlayDroneShot() { if (droneSource != null && droneShotClip != null) droneSource.PlayOneShot(droneShotClip); }
+        protected void PlayDroneShot() { if (droneSource != null && droneShotClip != null) droneSource.PlayOneShot(droneShotClip); }
 
         void LateUpdate() { if (playerActor != null && playerCamera != null && rooms.Count > 0) MoveCamera(false); }
 
@@ -153,7 +153,7 @@ namespace Nailers.Levels
             if (CanUseShop) DrawUsePrompt(new Vector3(shopBounds.center.x, shopBounds.max.y + .3f, shopBounds.center.z), "E to use shop");
             else if (CanUseExit) DrawUsePrompt(exitUsePoint.position + Vector3.up * 1.8f, "E to exit");
 
-            if (bossHealth != null && activeRoom == bossRoom && bossState == BossState.Fighting && !shopOpen && !paused)
+            if (bossHealth != null && activeRoom == bossRoom && (bossState == BossState.Fighting || bossState == BossState.Countdown) && !shopOpen && !paused)
             {
                 Label(new Rect(500, 26, 600, 34), BossName, centered, Color.white);
                 Fill(new Rect(580, 69, 440, 9), new Color(1, 1, 1, .16f));
@@ -162,6 +162,15 @@ namespace Nailers.Levels
             }
             if (Time.time - bossDefeatedAt < 3.5f)
                 Label(new Rect(400, 300, 800, 62), BossDefeatedTitle, title, Color.white);
+            // The countdown before a boss fight (only levels with a FightCountdown): 3, 2, 1, then FIGHT!
+            if (!paused && !shopOpen && activeRoom == bossRoom)
+            {
+                var big = new GUIStyle(title) {fontSize = 96};
+                if (bossState == BossState.Countdown)
+                    Label(new Rect(500, 330, 600, 130), Mathf.CeilToInt(Mathf.Max(.01f, countdownEndsAt - Time.time)).ToString(), big, Color.white);
+                else if (bossState == BossState.Fighting && Time.time - fightStartedAt < .8f)
+                    Label(new Rect(400, 330, 800, 130), "FIGHT!", big, BossColor);
+            }
 
             if (!paused && !shopOpen && !respawning)
             {

@@ -8,12 +8,13 @@ using Nailers.Levels;
 *author: Aaron Hamm
 *class: CS 4700 – Game Development
 *assignment: Semester Project
-*date last modified: 12/4/2026
+*date last modified: 12/5/2026
 *
 *purpose: Controls the gameplay logic for the Depression level. 
 The script is attached to the "Game director" object in the scene. 
 It handles the Weeping Statue boss fight, including teardrop projectiles,
-phases, and enemy behavior.
+phases, and enemy behavior. When the level is cleared it carries the
+player's coins, upgrades and health on to the final boss (Acceptance).
 *
 ****************************************************************/
 
@@ -44,6 +45,13 @@ namespace Nailers.Depression
         public GameObject teardropVisualPrefab;
         [Tooltip("Multiplies the sun and ambient light: a slight blue for the Depression level. White = no tint.")]
         public Color lightingTint = new Color(.72f, .82f, 1f);
+
+        [Header("Next level")]
+        [Tooltip("Loaded when the level is cleared: the final boss fight.")]
+        public string nextSceneName = "AcceptanceLevel";
+        [Tooltip("Used in the editor when the next scene isn't in the build list yet.")]
+        public string nextScenePath = "Assets/Scenes/AcceptanceLevel.unity";
+        public float nextSceneDelay = 3f;
 
         [Header("Boss (same settings as the Depression Boss scene)")]
         public string bossName = "THE WEEPING STATUE";
@@ -78,6 +86,13 @@ namespace Nailers.Depression
         protected override Color SpecialShotColor => sadShotColor;
         protected override Color LightingTint => lightingTint;
         protected override Regex EnemyNamePattern => DepressionEnemyName;
+
+        // Level cleared: carry the coins, upgrades and health over, then straight into the final boss fight.
+        protected override void OnFinished()
+        {
+            SaveRunProgress();
+            StartCoroutine(LoadSceneAfter(nextSceneDelay, nextSceneName, nextScenePath));
+        }
 
         // "drone" = ranged drone, "tear" = small fast melee, "sad" = Sad worker (blue shots), else melee worker.
         protected override LevelEnemy.Kind ChooseEnemyKind(string lower) =>

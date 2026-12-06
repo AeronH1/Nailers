@@ -68,7 +68,7 @@ namespace Nailers.Levels
             public Room Owner, Other;
         }
 
-        protected enum BossState { Waiting, Fighting, Dead }
+        protected enum BossState { Waiting, Countdown, Fighting, Dead }
 
         public Transform PlayerTransform => playerActor.transform;
         public Damageable PlayerHealth => playerHealth;
@@ -110,7 +110,7 @@ namespace Nailers.Levels
         protected Vector3 bossCenter;
         float cellSize = 2.2f;
         protected float groundY, bossClearRadius, bossHeight;
-        float elapsed, hitMarkerUntil, previousHealth, bossDefeatedAt = -99;
+        float elapsed, hitMarkerUntil, previousHealth, bossDefeatedAt = -99, countdownEndsAt, fightStartedAt = -99;
         protected int retries;
         int checkpointMoney;
         bool paused, shopOpen, respawning, finished;
@@ -527,6 +527,37 @@ namespace Nailers.Levels
             foreach (var child in children) child.position -= delta;
         }
 
+        // Adds an enemy during play (e.g. a boss summoning help): an actor on the floor holding the model,
+        // set up like the scene's enemies and already fighting if its room's fight is on.
+        protected LevelEnemy SpawnEnemy(GameObject model, Vector3 at, LevelEnemy.Kind kind, float scale, float hover, Room room)
+        {
+            if (model == null || room == null) return null;
+            var actor = new GameObject(model.name + " (summoned)");
+            at.y = groundY + .03f;
+            actor.transform.SetPositionAndRotation(at, Quaternion.LookRotation(Flat(PlayerTransform.position - at).sqrMagnitude > .01f
+                ? Flat(PlayerTransform.position - at) : Vector3.back));
+            var visual = Instantiate(model, actor.transform);
+            visual.name = model.name + " visual";
+            visual.transform.localPosition = new Vector3(0, hover, 0);
+            visual.transform.localRotation = Quaternion.identity;
+            visual.transform.localScale = Vector3.one * scale; // the same sizes the scenes use (e.g. .72 for a Sad worker)
+            var enemy = actor.AddComponent<LevelEnemy>();
+            enemy.Configure(this, kind, room);
+            room.Enemies.Add(enemy);
+            enemies.Add(enemy);
+            if (activeRoom == room) enemy.BeginFight();
+            return enemy;
+        }
+
+        // Takes an enemy out of the level entirely (no coins, it no longer counts for clearing its room).
+        protected void RemoveEnemy(LevelEnemy enemy)
+        {
+            if (enemy == null) return;
+            if (enemy.Room != null) enemy.Room.Enemies.Remove(enemy);
+            enemies.Remove(enemy);
+            Destroy(enemy.gameObject);
+        }
+
         bool AnyAlive(Room room)
         {
             foreach (var e in room.Enemies) if (!e.Defeated) return true;
@@ -600,7 +631,7 @@ namespace Nailers.Levels
             RefreshGates();
             SaveCheckpoint();
             foreach (var e in room.Enemies) e.BeginFight();
-            if (room.HasBoss && bossState == BossState.Waiting) StartBossFight(); // straight in, no "Get ready"
+            if (room.HasBoss && bossState == BossState.Waiting) BeginBossFight(); // straight in (or a countdown, if the level has one)
             CheckRoomCleared(room);
         }
 
@@ -658,6 +689,7 @@ namespace Nailers.Levels
             ClearProjectiles();
             ClearBossProjectiles();
             Room room = activeRoom;
+            bool restartBoss = false;
             if (room != null)
                 foreach (var coin in FindObjectsByType<LevelCoin>())
                     if (coin.Room == room) Destroy(coin.gameObject);
@@ -668,9 +700,10 @@ namespace Nailers.Levels
             {
                 foreach (var e in room.Enemies) e.ResetEncounter();
                 OnRoomReset(room);
-                if (room.HasBoss && bossState != BossState.Dead) { ResetBossFight(); bossHealth.RestoreHealth(); StartBossFight(); }
+                if (room.HasBoss && bossState != BossState.Dead) { ResetBossFight(); bossHealth.RestoreHealth(); restartBoss = true; }
             }
             player.CanControl = true; respawning = false; MoveCamera(true);
+            if (restartBoss) BeginBossFight();
         }
 
         void ClearProjectiles()
@@ -837,6 +870,8 @@ namespace Nailers.Levels
         protected virtual void ClearBossProjectiles() { }  // respawn and boss defeat
         protected virtual void BossDebugKeys(int key) { }  // 1 / 2 / 3 pressed (K is handled here)
         protected virtual void DrawBossBarExtras() { }     // e.g. phase marks
+        protected virtual void OnBossDefeated() { }        // the boss just fell (before the room-cleared check)
+        protected virtual float FightCountdown => 0f;      // seconds of "3, 2, 1" before the boss fight (0 = none)
 
         // IDepressionHost (used by the shared player controller, nails and teardrops).
         public virtual Vector3 ClampToArena(Vector3 p) => bossRoom != null ? ClampToRoom(bossRoom, p, .7f) : p;
@@ -867,6 +902,18 @@ namespace Nailers.Levels
             SetupBossFight();
         }
 
+        // Entering the boss room (or respawning in it): straight into the fight, or first a countdown
+        // when the level has one (FightCountdown), with the player and boss frozen until it ends.
+        void BeginBossFight()
+        {
+            if (FightCountdown <= 0) { StartBossFight(); return; }
+            bossState = BossState.Countdown;
+            countdownEndsAt = Time.time + FightCountdown;
+            bossHealth.Invulnerable = true;
+            player.CanControl = false;
+            PauseBossFight();
+        }
+
         // The fight starts the moment the player is in the boss room (and again right after a respawn).
         void StartBossFight()
         {
@@ -878,6 +925,12 @@ namespace Nailers.Levels
         void UpdateBoss()
         {
             if (bossHealth == null) return;
+            if (bossState == BossState.Countdown && Time.time >= countdownEndsAt)
+            {
+                player.CanControl = true;
+                fightStartedAt = Time.time;
+                StartBossFight();
+            }
             if (bossState != BossState.Fighting) return;
             if (debugKeys) DebugKeys();
             if (bossState != BossState.Fighting) return;
@@ -891,6 +944,7 @@ namespace Nailers.Levels
             bossDefeatedAt = Time.time;
             PauseBossFight();
             ClearBossProjectiles();
+            OnBossDefeated();
             StartCoroutine(SinkBoss());
             CheckRoomCleared(bossRoom);
         }

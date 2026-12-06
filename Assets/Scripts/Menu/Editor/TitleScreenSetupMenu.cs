@@ -10,7 +10,7 @@ namespace Nailers.Menu.EditorTools
     // Nailers > Set Up Title Screen
     // Adds the title menu (TitleScreenMenu: "NAILERS", Play / Tutorial / Settings) to the open scene, gives the
     // camera the levels' near-black background, and puts the title screen first in the build list so the
-    // game starts there (then the tutorial, Level 1, Anger, Depression). Safe to run more than once.
+    // game starts there (then the tutorial, Level 1, Anger, Depression, the final boss). Safe to run more than once.
     public static class TitleScreenSetupMenu
     {
         public const string TitleScene = "Assets/Scenes/Title Screen.unity";
@@ -71,6 +71,7 @@ namespace Nailers.Menu.EditorTools
             "Assets/Scenes/Level1.unity",
             "Assets/Scenes/Anger_Tutorial.unity",
             "Assets/Scenes/DepressionLevel.unity",
+            "Assets/Scenes/AcceptanceLevel.unity",
         };
     }
 }
