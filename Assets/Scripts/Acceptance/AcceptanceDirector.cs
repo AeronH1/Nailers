@@ -12,7 +12,7 @@ using Nailers.Levels;
 *
 *purpose: Controls the final boss fight (Acceptance). The script is
 attached to the "Game director" object in the AcceptanceLevel scene.
-It counts down 3, 2, 1 before the fight, runs the Evil Kid's attacks
+It counts down 3, 2, 1 before the fight, runs the attacks of Grief, the final boss
 (nail volleys and dashes, each shown first with red warning lines),
 and summons waves of enemies as the boss's health drops: Level 1's,
 then Anger's, then Depression's. The boss can't be hurt while it is
@@ -24,7 +24,7 @@ to the next scene (the title screen for now).
 namespace Nailers.Acceptance
 {
     // The final level: one arena (RoomLevelDirector does the player, HUD, respawns, camera and lighting)
-    // holding the Evil Kid, the player's evil counterpart.
+    // holding Grief, the player's evil counterpart.
     //  - the fight starts after a 3, 2, 1 countdown (and again after a respawn)
     //  - it keeps its distance and strafes like the player would, then either fires a volley of nails
     //    (red lines first, one per nail) or dashes at the player (one red line along the dash)
@@ -53,8 +53,8 @@ namespace Nailers.Acceptance
 
         [Header("Level text")]
         public string clearedTitle = "ACCEPTANCE";
-        public string bossDefeatedTitle = "EVIL KID DEFEATED";
-        public string bossName = "EVIL KID";
+        public string bossDefeatedTitle = "GRIEF DEFEATED";
+        public string bossName = "GRIEF";
         [Tooltip("Multiplies the sun and ambient light: a soft warm light for Acceptance. White = no tint.")]
         public Color lightingTint = new Color(1f, .95f, .86f);
 
@@ -114,15 +114,22 @@ namespace Nailers.Acceptance
 
         protected override void OnFinished() => StartCoroutine(LoadSceneAfter(nextSceneDelay, nextSceneName, nextScenePath));
 
-        // ---------------------------------------------------------------- finding the Evil Kid
+        // The boss used to be called the Evil Kid: scenes saved then still hold that name and text.
+        void OnValidate()
+        {
+            if (bossName == "EVIL KID") bossName = "GRIEF";
+            if (bossDefeatedTitle == "EVIL KID DEFEATED") bossDefeatedTitle = "GRIEF DEFEATED";
+        }
+
+        // ---------------------------------------------------------------- finding Grief
 
         protected override bool IsBossObjectName(string name)
         {
             string n = name.Trim().ToLowerInvariant();
-            return n.Contains("evil") || n == "boss";
+            return n == "grief" || n.Contains("evil") || n == "boss";
         }
 
-        // The outermost object named like "Evil Kid" (or "Boss"), never the model inside it.
+        // The outermost object named "Grief" (or like "Evil Kid", or "Boss"), never the model inside it.
         protected override GameObject FindDefaultBoss()
         {
             foreach (var t in FindObjectsByType<Transform>())
@@ -302,7 +309,7 @@ namespace Nailers.Acceptance
             origin.y = groundY + .9f;
             foreach (var direction in Spread(aim, count))
             {
-                var root = new GameObject("Evil Kid nail");
+                var root = new GameObject("Grief nail");
                 root.transform.SetPositionAndRotation(origin, Quaternion.LookRotation(direction));
                 if (nailVisualPrefab != null)
                 {

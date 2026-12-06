@@ -817,8 +817,8 @@ MonoBehaviour:
   nextScenePath: Assets/Scenes/Title Screen.unity
   nextSceneDelay: 6
   clearedTitle: ACCEPTANCE
-  bossDefeatedTitle: EVIL KID DEFEATED
-  bossName: EVIL KID
+  bossDefeatedTitle: GRIEF DEFEATED
+  bossName: GRIEF
   lightingTint: {r: 1, g: 0.95, b: 0.86, a: 1}
   bossMaxHealth: 50
   countdownSeconds: 3
@@ -2050,7 +2050,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1444120524608611969, guid: 0dbd6a9a6068c374696f35c721f6965b, type: 3}
       propertyPath: m_Name
-      value: Evil Kid visual
+      value: Grief visual
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2726,7 +2726,7 @@ GameObject:
   m_Component:
   - component: {fileID: 618133436}
   m_Layer: 0
-  m_Name: Evil Kid
+  m_Name: Grief
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
